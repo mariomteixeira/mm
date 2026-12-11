@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Abas, Erro, Falha, Icone, Ossos, Topo, TRACO, SEM, cpfValido, curto, dia, diaSemana, maiuscula, mascaraCpf, porExtenso, segundaDe, semanaRotulo, soma, useDados } from '../pecas.jsx';
+import { Abas, Erro, Falha, Icone, Ossos, Topo, TRACO, SEM, cpfValido, curto, dia, diaSemana, maiuscula, mascaraCpf, mesDe, porExtenso, segundaDe, semanaRotulo, soma, useDados } from '../pecas.jsx';
 
 const API = '/api/escala/admin';
 const TURNO = { manha: 'Manhã', tarde: 'Tarde' };
@@ -17,7 +17,9 @@ export default function Admin({ nome, hoje, primeiro, aba }) {
     <>
       <Topo nome={nome.split(' ')[0]} />
       <Abas atual={aba} />
-      <main className="esc-admin">{aba === 'pessoas' ? <Pessoas hoje={hoje} /> : <EscalaDoDia hoje={hoje} primeiro={primeiro} />}</main>
+      <main className="esc-admin">
+        {aba === 'pessoas' ? <Pessoas hoje={hoje} /> : aba === 'exportar' ? <Exportar primeiro={primeiro} /> : <EscalaDoDia hoje={hoje} primeiro={primeiro} />}
+      </main>
     </>
   );
 }
@@ -198,6 +200,122 @@ function DomingoAnterior({ inicio, aoSalvar }) {
         </button>
       )}
     </section>
+  );
+}
+
+/** Folha do mês em PDF. As opções viram a consulta da API; a prévia é a mesma folha, em HTML. */
+function Exportar({ primeiro }) {
+  const [ref, setRef] = useState(`${primeiro.slice(0, 8)}01`); // dia 1 do mês mostrado
+  const [op, setOp] = useState({ mostrar: 'tudo', turno: '', folha: 'paisagem', horarios: false });
+  const [ampliado, setAmpliado] = useState(false);
+  const [estado, setEstado] = useState('');
+  const proximo = `${soma(ref, 32).slice(0, 8)}01`;
+  const mes = useDados(`${API}/escala?inicio=${ref}&fim=${soma(proximo, -1)}`);
+  const tem = mes.dados?.dias.some((d) => d.pessoas.length > 0);
+  const comeco = mes.dados?.inicio_escala;
+  const consulta = new URLSearchParams({
+    mes: ref.slice(0, 7),
+    ...(op.mostrar !== 'tudo' && { mostrar: op.mostrar }),
+    ...(op.turno && { turno: op.turno }),
+    ...(op.folha !== 'paisagem' && { folha: op.folha }),
+    ...(op.horarios && { horarios: '1' }),
+  });
+  const url = `${API}/escala/pdf?${consulta}`;
+  const mudar = (campo, valor) => {
+    setOp({ ...op, [campo]: valor });
+    setEstado('');
+  };
+  const opcoes = (campo, itens) => (
+    <div className="esc-duplo" data-n={itens.length}>
+      {itens.map(([valor, rotulo]) => (
+        <button key={valor} type="button" aria-pressed={op[campo] === valor} onClick={() => mudar(campo, valor)}>
+          {rotulo}
+        </button>
+      ))}
+    </div>
+  );
+
+  async function baixar() {
+    setEstado('gerando');
+    const r = await fetch(url, { cache: 'no-store' }).catch(() => null);
+    if (!r?.ok) return setEstado('erro');
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(await r.blob());
+    link.download = `escala-${ref.slice(0, 7)}.pdf`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+    return setEstado('');
+  }
+
+  return (
+    <>
+      <div className="esc-admin-cab">
+        <h1 className="esc-titulo">Exportar</h1>
+        <div>
+          <button type="button" className="esc-seta" aria-label="Mês anterior" onClick={() => setRef(`${soma(ref, -1).slice(0, 8)}01`)}>
+            <Icone d={TRACO.esquerda} traco={2.4} />
+          </button>
+          <span>
+            {mesDe(ref)} {ref.slice(0, 4)}
+          </span>
+          <button type="button" className="esc-seta" aria-label="Próximo mês" onClick={() => setRef(proximo)}>
+            <Icone d={TRACO.direita} traco={2.4} />
+          </button>
+        </div>
+      </div>
+      <div className="esc-exp">
+        <div className="esc-form">
+          <fieldset>
+            <legend>Mostrar</legend>
+            {opcoes('mostrar', [['tudo', 'Trabalho e folga'], ['folgas', 'Só folgas']])}
+          </fieldset>
+          <fieldset>
+            <legend>Turno</legend>
+            {opcoes('turno', [['', 'Todos'], ['manha', 'Manhã'], ['tarde', 'Tarde']])}
+          </fieldset>
+          <fieldset>
+            <legend>Folha</legend>
+            {opcoes('folha', [['paisagem', 'Paisagem'], ['retrato', 'Retrato']])}
+          </fieldset>
+          <label className="esc-marcar">
+            <input type="checkbox" checked={op.horarios} onChange={(e) => mudar('horarios', e.target.checked)} />
+            Horário de cada pessoa
+          </label>
+        </div>
+        <div className="esc-exp-previa">
+          {mes.erro ? (
+            <Falha erro={mes.erro} recarregar={mes.recarregar} />
+          ) : mes.carregando ? (
+            <Ossos n={1} altura={260} />
+          ) : !tem ? (
+            <p className="esc-nota">
+              {comeco > soma(proximo, -1) ? `Sem escala antes de ${comeco.slice(8)}/${comeco.slice(5, 7)}/${comeco.slice(0, 4)}` : 'Sem escala neste mês'}
+            </p>
+          ) : (
+            <>
+              <div className="esc-exp-barra">
+                <span>A4 · 1 página</span>
+                <button type="button" aria-pressed={ampliado} onClick={() => setAmpliado(!ampliado)}>
+                  <Icone d={TRACO.lupa} tamanho={20} />
+                  {ampliado ? 'Ajustar' : 'Ampliar'}
+                </button>
+              </div>
+              <div className="esc-exp-rolo" data-zoom={ampliado || undefined}>
+                {/* key: cada opção cria um iframe novo, sem empilhar páginas no botão Voltar */}
+                <iframe key={url} title={`Prévia da folha de ${mesDe(ref)}`} src={`${url}&formato=html`} data-folha={op.folha} />
+              </div>
+            </>
+          )}
+        </div>
+        <div className="esc-exp-acao">
+          <button type="button" className="esc-botao" disabled={!tem || estado === 'gerando'} onClick={baixar}>
+            <Icone d={TRACO.baixar} traco={2.4} />
+            {estado === 'gerando' ? 'Gerando…' : 'Baixar PDF'}
+          </button>
+          {estado === 'erro' && <Erro>Não foi possível gerar o PDF</Erro>}
+        </div>
+      </div>
+    </>
   );
 }
 

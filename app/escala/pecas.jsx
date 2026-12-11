@@ -39,6 +39,8 @@ export const TRACO = {
   seguir: 'M5 12h14M13 6l6 6-6 6',
   aviso: 'M12 4l9 15.5H3L12 4zM12 10v4.5M12 17.2h.01',
   mais: 'M12 5v14M5 12h14',
+  baixar: 'M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14',
+  lupa: 'M10.5 17a6.5 6.5 0 100-13 6.5 6.5 0 000 13zM20 20l-4.8-4.8M10.5 8v5M8 10.5h5',
   escala: 'M6 5h12a2.5 2.5 0 012.5 2.5v10A2.5 2.5 0 0118 20H6a2.5 2.5 0 01-2.5-2.5v-10A2.5 2.5 0 016 5zM3.5 10h17M8 3v4M16 3v4',
   pessoas: 'M12.2 8.5a3.2 3.2 0 11-6.4 0 3.2 3.2 0 016.4 0zM3 19.5c.6-3.2 3-5 6-5s5.4 1.8 6 5M16 5.6a3.2 3.2 0 010 5.8M18.2 14.9c1.5.8 2.5 2.3 2.8 4.6',
 };
@@ -153,6 +155,7 @@ export function Abas({ atual }) {
   const itens = [
     ['escala', 'Escala', '/escala/admin', TRACO.escala],
     ['pessoas', 'Pessoas', '/escala/admin?aba=pessoas', TRACO.pessoas],
+    ['exportar', 'Exportar', '/escala/admin?aba=exportar', TRACO.baixar],
     ['logs', 'Logs', '/escala/logs', 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01'],
   ];
   return (

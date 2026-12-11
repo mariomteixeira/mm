@@ -9,5 +9,5 @@ export default async function EscalaAdminPage({ searchParams }) {
   if (sessao?.perfil !== 'admin') redirect('/escala');
   const { aba } = await searchParams;
   const hoje = hojeBrasilia();
-  return <Admin nome={sessao.nome} hoje={hoje} primeiro={await aPartirDoInicio(hoje)} aba={aba === 'pessoas' ? 'pessoas' : 'escala'} />;
+  return <Admin nome={sessao.nome} hoje={hoje} primeiro={await aPartirDoInicio(hoje)} aba={['pessoas', 'exportar'].includes(aba) ? aba : 'escala'} />;
 }

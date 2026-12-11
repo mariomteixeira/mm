@@ -207,3 +207,22 @@
 .esc-base header span { font-size: 14px; font-weight: 700; color: var(--texto2); white-space: nowrap; }
 .esc-base .esc-filtros { margin-top: 10px; }
 .esc-base .esc-erro { margin-top: 10px; }
+
+/* Exportar PDF */
+.esc-admin-cab { flex-wrap: wrap; } /* título + mês não cabem lado a lado no celular */
+.esc-admin-cab > div span { white-space: nowrap; }
+.esc-duplo[data-n="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.esc-exp { margin-top: 16px; display: grid; gap: 20px; grid-template-areas: "ajustes" "previa" "acao"; }
+.esc-exp .esc-form { grid-area: ajustes; margin-top: 0; }
+.esc-exp-previa { grid-area: previa; min-width: 0; }
+.esc-exp-acao { grid-area: acao; display: flex; flex-direction: column; gap: 10px; }
+.esc-exp-barra { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; font-weight: 700; color: var(--texto2); }
+.esc-exp-barra button { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; color: var(--mm-blue-deep); }
+.esc-exp-rolo { overflow: auto; border-radius: 6px; background: #fff; box-shadow: 0 0 0 1px #CDBFA6, 0 18px 30px -22px rgba(7, 36, 83, 0.6); overscroll-behavior: contain; }
+.esc-exp-rolo iframe { display: block; width: 100%; aspect-ratio: 297 / 210; border: 0; }
+.esc-exp-rolo iframe[data-folha="retrato"] { aspect-ratio: 210 / 297; }
+.esc-exp-rolo[data-zoom] { max-height: 76dvh; }
+.esc-exp-rolo[data-zoom] iframe { width: 240%; }
+@media (min-width: 768px) {
+  .esc-exp { grid-template-columns: 304px minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "ajustes previa" "acao previa"; gap: 20px 32px; align-items: start; }
+}
