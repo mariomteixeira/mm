@@ -67,6 +67,10 @@ function EscalaDoDia({ hoje, primeiro }) {
         })}
       </div>
 
+      {dados?.inicio_escala && seg === segundaDe(dados.inicio_escala) && (
+        <DomingoAnterior inicio={dados.inicio_escala} aoSalvar={recarregar} />
+      )}
+
       {erro ? (
         <Falha erro={erro} recarregar={recarregar} />
       ) : carregando ? (
@@ -136,6 +140,64 @@ function EscalaDoDia({ hoje, primeiro }) {
         </>
       )}
     </>
+  );
+}
+
+/** Base da primeira semana: quem trabalhou no domingo antes do início da escala. */
+function DomingoAnterior({ inicio, aoSalvar }) {
+  let domingo = soma(inicio, -1);
+  while (diaSemana(domingo) !== 6) domingo = soma(domingo, -1);
+  const gente = useDados(`${API}/funcionarios`);
+  const base = useDados(`${API}/base`);
+  const [marcadas, setMarcadas] = useState(null); // null = o que está salvo
+  const [estado, setEstado] = useState('');
+  if (!gente.dados || !base.dados) return null;
+  const pessoas = gente.dados.filter((p) => p.ativo && p.na_escala);
+  const salvas = base.dados.find((b) => b.data === domingo)?.trabalharam || [];
+  const atuais = marcadas ?? salvas;
+  const primeiro = (p) => p.nome.split(' ')[0];
+  const rotulo = (p) => (pessoas.filter((q) => primeiro(q) === primeiro(p)).length > 1 ? p.nome : primeiro(p));
+  const alternar = (id) =>
+    setMarcadas((m) => ((m ?? salvas).includes(id) ? (m ?? salvas).filter((x) => x !== id) : [...(m ?? salvas), id]));
+
+  async function salvar() {
+    setEstado('salvando');
+    const r = await fetch(`${API}/base/${domingo}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ trabalharam: atuais }),
+    }).catch(() => null);
+    if (!r?.ok) return setEstado('erro');
+    setMarcadas(null);
+    setEstado('');
+    base.recarregar();
+    return aoSalvar();
+  }
+
+  return (
+    <section className="esc-base">
+      <header>
+        <h2>
+          Trabalharam no domingo {dia(domingo)}/{domingo.slice(5, 7)}
+        </h2>
+        <span>
+          {atuais.length} de {pessoas.length}
+        </span>
+      </header>
+      <div className="esc-filtros" role="group" aria-label="Quem trabalhou">
+        {pessoas.map((p) => (
+          <button key={p.id} type="button" aria-pressed={atuais.includes(p.id)} onClick={() => alternar(p.id)}>
+            {rotulo(p)}
+          </button>
+        ))}
+      </div>
+      {estado === 'erro' && <Erro>Não foi possível salvar</Erro>}
+      {marcadas && (
+        <button type="button" className="esc-botao" style={{ minHeight: 48, marginTop: 12 }} disabled={estado === 'salvando'} onClick={salvar}>
+          Salvar
+        </button>
+      )}
+    </section>
   );
 }
 

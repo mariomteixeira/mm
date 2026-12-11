@@ -199,3 +199,11 @@
 .esc-logs s { color: var(--texto2); font-weight: 500; margin-right: 6px; }
 .esc-logs pre { margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--mm-paper); border: 1px solid var(--mm-sand); font: 13px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 .esc-selo[data-tom="erro"] { background: var(--erro); color: #fff; }
+
+/* Base da primeira semana (domingo anterior ao início) */
+.esc-base { margin-top: 14px; padding: 14px 14px 16px; border-radius: 14px; background: var(--mm-paper); border: 1px solid var(--mm-sand); display: flex; flex-direction: column; }
+.esc-base header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.esc-base h2 { margin: 0; font-size: 16px; font-weight: 700; color: var(--mm-blue-deep); }
+.esc-base header span { font-size: 14px; font-weight: 700; color: var(--texto2); white-space: nowrap; }
+.esc-base .esc-filtros { margin-top: 10px; }
+.esc-base .esc-erro { margin-top: 10px; }
