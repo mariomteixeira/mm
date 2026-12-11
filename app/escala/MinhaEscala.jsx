@@ -9,10 +9,10 @@ const duracao = (min) => `${Math.floor(min / 60)}h${min % 60 ? String(min % 60).
 const texto = (d) => (d?.status === 'TRABALHO' ? `${d.entrada} – ${d.saida}` : ROTULO[d?.status] || '—');
 const url = (inicio, fim) => `/api/escala/minha?inicio=${inicio}&fim=${fim}`;
 
-export default function MinhaEscala({ nome, hoje }) {
+export default function MinhaEscala({ nome, hoje, amanha, alvo }) {
   const [visao, setVisao] = useState('semana');
-  const amanha = soma(hoje, 1); // o destaque é o dia seguinte: pedido do dono em 11/12/2026
-  const [ref, setRef] = useState(amanha);
+  // Destaque é o dia seguinte (pedido do dono em 11/12/2026) ou o 1º dia da escala, se ela ainda não começou.
+  const [ref, setRef] = useState(alvo);
   const seg = segundaDe(ref);
   const primeiro = `${ref.slice(0, 8)}01`;
   const proximoMes = `${soma(primeiro, 32).slice(0, 8)}01`;
@@ -32,7 +32,7 @@ export default function MinhaEscala({ nome, hoje }) {
       <Topo nome={nome.split(' ')[0]} />
       <main className="esc-coluna">
         {visao === 'semana' ? (
-          <Amanha amanha={amanha} />
+          <Destaque dia={alvo} amanha={alvo === amanha} />
         ) : (
           <div className="esc-cabeca">
             <h1 className="esc-titulo">{mesDe(ref)}</h1>
@@ -66,12 +66,12 @@ export default function MinhaEscala({ nome, hoje }) {
         ) : visao === 'semana' ? (
           <ul className="esc-dias">
             {datas.map((d) => (
-              <li key={d} data-s={porData[d]?.status || undefined} data-hoje={d === amanha || undefined}>
+              <li key={d} data-s={porData[d]?.status || undefined} data-hoje={d === alvo || undefined}>
                 <span>
                   {SEM[diaSemana(d)]} <b>{dia(d)}</b>
                 </span>
                 <span>{texto(porData[d])}</span>
-                {d === amanha && <span className="esc-selo">amanhã</span>}
+                {d === alvo && alvo === amanha && <span className="esc-selo">amanhã</span>}
               </li>
             ))}
           </ul>
@@ -141,11 +141,11 @@ export default function MinhaEscala({ nome, hoje }) {
   );
 }
 
-function Amanha({ amanha }) {
-  const { dados, erro, carregando, recarregar } = useDados(url(amanha, soma(amanha, 21)));
+function Destaque({ dia, amanha }) {
+  const { dados, erro, carregando, recarregar } = useDados(url(dia, soma(dia, 21)));
   const dias = dados?.dias || [];
   const d = dias[0];
-  // Próxima folga: a primeira depois de amanhã, sem contar a que já está em andamento.
+  // Próxima folga: a primeira depois do dia em destaque, sem contar a que já está em andamento.
   let i = 1;
   if (d?.status === 'FOLGA') while (dias[i]?.status === 'FOLGA') i += 1;
   while (i < dias.length && dias[i].status !== 'FOLGA') i += 1;
@@ -155,8 +155,8 @@ function Amanha({ amanha }) {
   return (
     <>
       <div className="esc-cabeca">
-        <h1 className="esc-titulo">Amanhã</h1>
-        <span>{porExtenso(amanha)}</span>
+        <h1 className="esc-titulo">{amanha ? 'Amanhã' : 'Começa'}</h1>
+        <span>{porExtenso(dia)}</span>
       </div>
       {erro ? (
         <Falha erro={erro} recarregar={recarregar} />

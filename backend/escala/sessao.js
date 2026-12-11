@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { cookies } from 'next/headers';
+import { escalaApi } from './api.js';
 
 export const COOKIE = 'mm_escala';
 
@@ -42,7 +43,15 @@ export async function lerSessao() {
   }
 }
 
+/** O maior entre `dia` e o início da escala (ajuste da API): antes do início não há o que mostrar. */
+export async function aPartirDoInicio(dia) {
+  const { dados } = await escalaApi('ajustes');
+  return dados?.inicio_escala > dia ? dados.inicio_escala : dia;
+}
+
 /** Hoje em Brasília (YYYY-MM-DD), igual ao "hoje" da API da escala. */
+export const diaSeguinte = (dia) => new Date(Date.parse(`${dia}T00:00:00Z`) + 864e5).toISOString().slice(0, 10);
+
 export function hojeBrasilia() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
 }

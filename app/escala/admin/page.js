@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { hojeBrasilia, lerSessao } from '../../../backend/escala/sessao.js';
+import { aPartirDoInicio, hojeBrasilia, lerSessao } from '../../../backend/escala/sessao.js';
 import Admin from './Admin.jsx';
 
 export const dynamic = 'force-dynamic';
@@ -8,5 +8,6 @@ export default async function EscalaAdminPage({ searchParams }) {
   const sessao = await lerSessao();
   if (sessao?.perfil !== 'admin') redirect('/escala');
   const { aba } = await searchParams;
-  return <Admin nome={sessao.nome} hoje={hojeBrasilia()} aba={aba === 'pessoas' ? 'pessoas' : 'escala'} />;
+  const hoje = hojeBrasilia();
+  return <Admin nome={sessao.nome} hoje={hoje} primeiro={await aPartirDoInicio(hoje)} aba={aba === 'pessoas' ? 'pessoas' : 'escala'} />;
 }

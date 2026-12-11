@@ -5,7 +5,7 @@ import { lerSessao } from '../../../../../backend/escala/sessao.js';
 export const runtime = 'nodejs';
 
 // Só as rotas de administração da API; "login" fica de fora de propósito.
-const PERMITIDAS = new Set(['escala', 'funcionarios', 'jornadas', 'horarios', 'calendario', 'ferias', 'regras', 'logs']);
+const PERMITIDAS = new Set(['escala', 'funcionarios', 'jornadas', 'horarios', 'calendario', 'ferias', 'regras', 'logs', 'ajustes']);
 
 async function repassar(request, { params }) {
   const sessao = await lerSessao();

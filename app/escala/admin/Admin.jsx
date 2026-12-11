@@ -12,19 +12,19 @@ const TIPO = {
   FOLGAS_SEMANA: 'folgas na semana',
 };
 
-export default function Admin({ nome, hoje, aba }) {
+export default function Admin({ nome, hoje, primeiro, aba }) {
   return (
     <>
       <Topo nome={nome.split(' ')[0]} />
       <Abas atual={aba} />
-      <main className="esc-admin">{aba === 'pessoas' ? <Pessoas hoje={hoje} /> : <EscalaDoDia hoje={hoje} />}</main>
+      <main className="esc-admin">{aba === 'pessoas' ? <Pessoas hoje={hoje} /> : <EscalaDoDia hoje={hoje} primeiro={primeiro} />}</main>
     </>
   );
 }
 
-function EscalaDoDia({ hoje }) {
-  const [seg, setSeg] = useState(segundaDe(hoje));
-  const [sel, setSel] = useState(hoje);
+function EscalaDoDia({ hoje, primeiro }) {
+  const [seg, setSeg] = useState(segundaDe(primeiro)); // abre no início da escala se ela ainda não começou
+  const [sel, setSel] = useState(primeiro);
   const { dados, erro, carregando, recarregar } = useDados(`${API}/escala?inicio=${seg}&fim=${soma(seg, 6)}`);
   const datas = Array.from({ length: 7 }, (_, i) => soma(seg, i));
   const mover = (n) => {
