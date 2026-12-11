@@ -40,3 +40,4 @@ tests/manual/
 
 # local json webhook logs
 logs/
+!app/escala/logs/
